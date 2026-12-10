@@ -20,7 +20,7 @@ const works = [
   { id: 'hibi-db', no: '02', title: 'ひびのデータベース', stat: ['76', '時間の音声を構造化'], image: '/images/works/hibi-db-card.webp' },
   { id: 'ai-vtuber', no: '03', title: 'Character-LLMで人格を学習したAI VTuber', stat: ['880', '場面の人格データで学習'], image: '/images/works/ramu-bust.webp', portrait: true },
   { id: 'dartmate', no: '04', title: 'だーつめいと', stat: ['4,000', '人以上が登録'], image: '/images/works/dartmate-icon.webp', contain: true },
-  { id: 'llm-research', no: '05', title: 'LLMの推論性能向上の個人研究', stat: ['150', '通りの層の操作を検証'], diagram: true },
+  { id: 'llm-research', no: '05', title: 'LLMの推論に関する個人研究', stat: ['', '論文準備中'], diagram: true },
   { id: 'others', no: '06', title: 'その他の活動', stat: ['', 'ハッカソン選出・iOSアプリ ほか'], image: '/images/portfolio/stamply.jpg', contain: true },
 ];
 
@@ -110,7 +110,7 @@ const homeStructuredData = {
         <li class="index-card">
           <div class="index-card__media" aria-hidden="true">
             {work.diagram ? (
-              <svg class="diagram" viewBox="0 0 220 110"><rect class="box" x="10" y="40" width="34" height="30" rx="4"/><rect class="box-key" x="62" y="40" width="34" height="30" rx="4"/><rect class="box-key" x="114" y="40" width="34" height="30" rx="4"/><rect class="box" x="166" y="40" width="34" height="30" rx="4"/><path class="line" d="M44 55h18M96 55h18M148 55h18"/><path class="line" d="M131 40 C131 12 79 12 79 36" /><path class="line" d="M74 31l5 6 5-6"/><text class="h" x="105" y="16" text-anchor="middle">×N</text></svg>
+              <svg class="diagram" viewBox="0 0 220 110"><rect class="box" x="70" y="25" width="80" height="60" rx="6"/><path class="line" d="M86 45h48M86 57h48M86 69h30"/></svg>
             ) : (
               <img src={work.image} alt="" loading="lazy" decoding="async" class={work.contain ? 'is-contain' : undefined} style={work.portrait ? 'object-position: 50% 18%' : undefined} />
             )}
@@ -348,55 +348,11 @@ const homeStructuredData = {
 
     <!-- 05 -->
     <article id="llm-research" class="work">
-      <div class="work__head">
-        <div>
-          <p class="work__no">05</p>
-          <h3 class="work__title">LLMの推論性能向上に関する個人研究</h3>
-          <p class="work__tags">LLM Research / Inference / MoE</p>
-          <span class="work__status">実装済み・最初の検証の直前</span>
-          <p class="work__lead">追加学習をせずに、公開モデル Qwen4-35B-A3B の層を「くり返す」「飛ばす」と、どの分野の成績が動くのかを調べる研究です。層 × 分野の地図を作り、くり返す層を選べば成績が上がるかも確かめます。</p>
-          <dl class="kpis">
-            <div class="kpi"><dt>調べる設定</dt><dd>150<small>通り</small></dd></div>
-            <div class="kpi"><dt>主なベンチマーク</dt><dd>14<small>分野</small></dd></div>
-            <div class="kpi"><dt>研究の期間</dt><dd>12<small>週間</small></dd></div>
-          </dl>
-          <p class="note-small">ベンチマークは MMLU-Pro（12,032問）。別のベンチマーク SuperGPQA でも再現を確かめる計画です。</p>
-        </div>
-        <figure class="work__media diagram-wrap">
-          <svg class="diagram" viewBox="0 0 360 230" role="img" aria-labelledby="layer-diagram-title">
-            <title id="layer-diagram-title">層をくり返す・飛ばす実験の図。入力から出力まで層が並び、1つの層を2回通す道と、1つの層を飛ばす道がある</title>
-            <text class="s" x="20" y="22">入力</text>
-            <text class="s" x="306" y="22">出力</text>
-            <rect class="box" x="20" y="90" width="44" height="50" rx="6"/>
-            <rect class="box" x="84" y="90" width="44" height="50" rx="6"/>
-            <rect class="box-key" x="148" y="90" width="44" height="50" rx="6"/>
-            <rect class="box" x="212" y="90" width="44" height="50" rx="6"/>
-            <rect class="box" x="276" y="90" width="44" height="50" rx="6"/>
-            <text class="t" x="42" y="120" text-anchor="middle">1</text>
-            <text class="t" x="106" y="120" text-anchor="middle">…</text>
-            <text class="t" x="170" y="120" text-anchor="middle">k</text>
-            <text class="t" x="234" y="120" text-anchor="middle">…</text>
-            <text class="t" x="298" y="120" text-anchor="middle">40</text>
-            <path class="line" d="M64 115h20M128 115h20M192 115h20M256 115h20"/>
-            <path class="line" d="M178 90 C178 48 162 48 162 84"/>
-            <path class="line" d="M157 79l5 6 5-6"/>
-            <text class="h" x="170" y="40" text-anchor="middle">くり返す ×2・×3</text>
-            <path class="dash" d="M128 150 C150 196 190 196 212 150"/>
-            <path class="dash" d="M206 155l6-6 2 8"/>
-            <text class="h" x="170" y="210" text-anchor="middle">飛ばす</text>
-          </svg>
-          <figcaption>1つの層、または4層の周期をくり返す／飛ばし、14分野の成績の変化を地図にする</figcaption>
-        </figure>
-      </div>
-      <details class="more">
-        <summary>研究の進め方をくわしく</summary>
-        <div class="more__body">
-          <div><h5>問い</h5><p>層ごとに得意な分野があるなら、その層を2回通すと、追加学習なしで特定の分野の推論が良くなるのではないか。逆に、飛ばして成績が落ちる層はどこか。</p></div>
-          <div><h5>やり方</h5><ul><li>1層 × 40通り、4層の周期 × 10通りを、くり返し2回・3回・飛ばしで走査</li><li>見込みのない案は、先に700問の見切りテストで早く捨てる</li><li>くり返しの強さを調整できる更新式も実装</li></ul></div>
-          <div><h5>今の状態</h5><p>実装と、GPUを使わない確認（トークナイザの出力の一致など）を終え、NVIDIA DGX Spark で最初の検証を始めるところです。結果はまだありません。</p></div>
-          <div><h5>目標</h5><p>論文誌 TMLR への投稿を目指しています。</p></div>
-        </div>
-      </details>
+      <p class="work__no">05</p>
+      <h3 class="work__title">LLMの推論に関する個人研究</h3>
+      <p class="work__tags">LLM Research / Inference</p>
+      <span class="work__status">論文準備中</span>
+      <p class="work__lead">公開モデルを使い、追加学習なしで推論性能を高める方法を研究しています。論文投稿の準備中のため、詳細は公開後に載せます。</p>
     </article>
 
     <!-- 06 -->

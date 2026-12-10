@@ -34,6 +34,6 @@ export function VisitorTicket() {
 
   return <p className={`visitor${visitNumber === null ? ' is-loading' : ''}`} aria-live="polite">
     <b><small>No.</small>{visitNumber === null ? '····' : String(shown).padStart(4, '0')}</b>
-    <span>{visitNumber === null ? '番号を読み込み中…' : `あなたはNeULOGを訪れた ${visitNumber}人目のプレイヤーです`}</span>
+    <span>{visitNumber === null ? '番号を読み込み中…' : `あなたはこのサイトを訪れた ${visitNumber}人目のプレイヤーです`}</span>
   </p>;
 }

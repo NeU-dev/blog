@@ -1,24 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
-import PostList, { type PostEntry } from '../components/PostList.astro';
 import { Leaderboard } from '../components/Leaderboard';
 import { VisitorTicket } from '../components/VisitorTicket';
-import { Portfolio } from '../components/Portfolio';
-import { getNoteArticles, NOTE_PROFILE_URL } from '../lib/note-feed';
+import '../styles/profile.css';
 
-const techPosts = await getCollection('tech', ({ data }) => !data.draft);
-const diaryPosts = await getCollection('diary', ({ data }) => !data.draft);
-const notePosts = await getNoteArticles(6);
-const allPosts: PostEntry[] = [
-  ...techPosts.map(post => ({ title: post.data.title, category: 'tech' as const, href: `/tech/${post.slug}/`, description: post.data.description || '', coverImage: post.data.coverImage, pubDate: post.data.pubDate })),
-  ...diaryPosts.map(post => ({ title: post.data.title, category: 'diary' as const, href: `/diary/${post.data.permalink || post.slug}/`, description: post.data.description || (post.data.mood ? `今日の気分: ${post.data.mood}` : ''), coverImage: post.data.coverImage, pubDate: post.data.pubDate })),
-  ...notePosts.map(post => ({ title: post.title, category: 'note' as const, href: post.url, description: post.description, coverImage: post.coverImage, pubDate: post.pubDate, external: true })),
-].sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
-const titleLines = ['つくりながら', '考えたことの記録。'];
+// 題名は1行ずつペンで書く（motion.css / profile.css）。行を増減したら、書く時刻も合わせる。
+const titleLines = ['疑問を持ったら、', 'すぐに作り、試し、', '確かめる。'];
+
+const YOUTUBE_URL = 'https://www.youtube.com/@neu.thinknote';
+const DARTMATE_URL = 'https://dartmate.net/';
+const STAMPLY_URL = 'https://apps.apple.com/jp/app/stamply/id6755958665';
 
 const site = Astro.site ?? new URL('https://neu-dev.net');
-const homeDescription = '愛知で、Claude Codeと一緒にアプリやWebサービスをつくっているNeUのブログ。つくる中で判断したことや、初めての人でも同じように進められるつくり方を書いています。';
+const homeDescription = 'ソフトウェアエンジニアとして働きながら、個人でAIを活用したプロダクト開発と技術検証に取り組むYuka Kamikawa（NeU）のポートフォリオ。AIエージェント、ファインチューニング、長期記憶、モデルの推論性能向上の取り組みをまとめています。';
+const knowsAbout = ['AIエージェント', 'ファインチューニング', 'LoRA', 'RAG', '長期記憶', 'ローカルLLM', 'ハーネスエンジニアリング', 'プロダクト開発'];
 const homeStructuredData = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -26,39 +21,59 @@ const homeStructuredData = {
       '@type': 'WebSite',
       '@id': new URL('/#website', site).href,
       url: new URL('/', site).href,
-      name: 'NeULOG',
+      name: 'NeU',
       alternateName: 'NeU.dev',
       description: homeDescription,
       inLanguage: 'ja',
       publisher: { '@id': new URL('/#person', site).href },
     },
     {
+      '@type': 'ProfilePage',
+      '@id': new URL('/#profile', site).href,
+      url: new URL('/', site).href,
+      name: 'Yuka Kamikawa | NeU',
+      description: homeDescription,
+      inLanguage: 'ja',
+      mainEntity: { '@id': new URL('/#person', site).href },
+    },
+    {
       '@type': 'Person',
       '@id': new URL('/#person', site).href,
-      name: 'NeU',
-      url: new URL('/about/', site).href,
-      knowsAbout: ['プロダクト企画', '課題整理', '機能・体験設計', 'Claude Code', 'AIの活用', 'サービス運営', '改善・検証'],
+      name: 'Yuka Kamikawa',
+      alternateName: 'NeU',
+      url: new URL('/', site).href,
+      jobTitle: 'Software Engineer',
+      knowsAbout,
+      sameAs: [YOUTUBE_URL],
     },
   ],
 };
 ---
 
 <BaseLayout
-  title="プロダクトづくり・AI活用のブログ"
+  title="Yuka Kamikawa | NeU — AI Research & Product Development"
+  titleOnly
   currentPage="home"
   description={homeDescription}
-  image="/images/og/neulog-home.png"
   structuredData={homeStructuredData}
 >
-  <section class="hero paper" aria-label="NeUのブログ紹介">
+  <section class="hero hero--profile paper" aria-label="自己紹介">
     <div class="container hero__inner">
-      <h1 class="hero__title">{titleLines.map(line => <span class="hero__line"><span class="ink-line">{line}</span></span>)}</h1>
+      <div class="hero__head">
+        <p class="hero__name">
+          <img src="/icon.JPG" alt="" width="96" height="96" />
+          <span><b>Yuka Kamikawa<i aria-hidden="true">|</i>NeU</b><small>AI Research &amp; Product Development</small></span>
+        </p>
+        <h1 class="hero__title">{titleLines.map(line => <span class="hero__line"><span class="ink-line">{line}</span></span>)}</h1>
+      </div>
       <div class="hero__copy">
-        <p class="hero__lead">愛知で、Claude Codeと一緒にアプリやWebサービスをつくっているNeUのブログです。つくる中で判断したことや、初めての人でも同じように進められるつくり方を書いています。</p>
+        <p class="hero__lead">ソフトウェアエンジニアとして働きながら、個人でもAIを活用したプロダクト開発や技術検証に取り組んでいます。</p>
+        <p class="hero__lead">特に、AIエージェント、ファインチューニング、長期記憶、モデルの推論性能向上に関心があります。</p>
+        <p class="hero__lead">新しい技術を知るだけでなく、実際に動くシステムに組み込み、何ができるのかを検証することが好きです。</p>
         <div class="hero__links">
-          <a href="/about/" class="hero__author text-link"><img src="/icon.JPG" alt="" width="72" height="72" />書いている人</a>
-          <a href="#portfolio" class="text-link">つくったアプリ</a>
-          <a href="/about/#claude" class="text-link">Claudeとつくる</a>
+          <a href="#works" class="text-link">取り組みを見る</a>
+          <a href="#skills" class="text-link">技術領域</a>
+          <a href="#career" class="text-link">経歴</a>
         </div>
       </div>
       <div class="hero-play" data-hero-play>
@@ -70,18 +85,270 @@ const homeStructuredData = {
     </div>
   </section>
 
-  <section id="latest" class="section section--tight container" aria-labelledby="latest-title">
+  <section id="works" class="section section--tight container works" aria-labelledby="works-title">
     <header class="section-head">
-      <h2 id="latest-title" class="section-title">最近の記事</h2>
-      <nav class="filters" aria-label="記事の種類">
-        <a class="is-active" aria-current="page" href="/">すべて</a><a href="/tech/">技術</a><a href="/diary/">日記</a>{notePosts.length > 0 && <a href={NOTE_PROFILE_URL} target="_blank" rel="noopener noreferrer">note ↗</a>}
-      </nav>
+      <h2 id="works-title" class="section-title">取り組み</h2>
     </header>
-    <PostList posts={allPosts} />
-    {allPosts.length === 0 && <div class="empty-state"><b>まだ記事がありません</b><span>最初の記事を準備中です。</span></div>}
+
+    <article id="video-harness" class="work">
+      <p class="work__no" aria-hidden="true">01</p>
+      <div class="work__body">
+        <h3 class="work__title">自律型AI動画制作ハーネス</h3>
+        <p class="work__tags">AI Agents / Harness Engineering / Evaluation</p>
+        <p class="work__lead">社会や産業の仕組みを解説するYouTubeチャンネル「現場のしくみ図鑑」のために、AIを活用した動画制作ハーネスを構築しました。</p>
+
+        <div class="work__block">
+          <h4>解決したい課題</h4>
+          <p>AIによる動画制作では、制作工程を自動化できても、視聴者が面白いと感じる品質を安定して再現することは容易ではありません。</p>
+          <p>そこで、「面白い動画を作る能力」を仕組みとして再現することを目指しました。</p>
+        </div>
+
+        <div class="work__block">
+          <h4>アプローチ</h4>
+          <ul class="note-list">
+            <li>企画、情報収集、事実確認、台本作成、動画生成などを工程として構造化</li>
+            <li>事実確認を通過した情報を用いて台本を生成</li>
+            <li>面白いと感じる既存動画と自作動画の差異を分析</li>
+            <li>シーンごとに、続きを見たいと感じる理由や面白さの要因を言語化</li>
+            <li>AIとの対話を通じて評価基準を掘り下げ、制作ハーネスへ反映</li>
+            <li>公開後の視聴データを活用した改善</li>
+          </ul>
+        </div>
+
+        <div class="work__block">
+          <h4>成果</h4>
+          <dl class="stats">
+            <div class="stat"><dt>動画1本あたりの本人の作業時間</dt><dd>約10<small>分</small></dd></div>
+            <div class="stat"><dt>公開8日間で達成した動画の再生数</dt><dd>約19万<small>回</small></dd></div>
+            <div class="stat"><dt>公開6日間で達成した動画の再生数</dt><dd>約8.5万<small>回</small></dd></div>
+            <div class="stat"><dt>上記2本の合計再生数</dt><dd>約27.5万<small>回</small></dd></div>
+          </dl>
+          <p class="work__note">※2026年12月10日時点</p>
+        </div>
+
+        <div class="work__block">
+          <h4>今後の研究テーマ</h4>
+          <p>視聴維持率やチャンネル規模、公開後の経過時間などを考慮した評価指標を設計し、制作物の品質を判定する専用モデルの学習についても検討しています。</p>
+        </div>
+
+        <p class="work__link"><span>公開先：</span><a class="text-link" href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer">現場のしくみ図鑑 <span aria-hidden="true">↗</span><span class="sr-only">（YouTubeを新しいタブで開きます）</span></a></p>
+      </div>
+    </article>
+
+    <article id="hibino-database" class="work">
+      <p class="work__no" aria-hidden="true">02</p>
+      <div class="work__body">
+        <h3 class="work__title">ひびのデータベース</h3>
+        <p class="work__tags">Long-term Memory / RAG / Local LLM / Data Engineering</p>
+        <p class="work__lead">日常生活の記録を構造化し、AIが自分の過去の経験や知識を参照できる個人向け長期記憶システムを構築しています。</p>
+
+        <div class="work__block">
+          <h4>解決したい課題</h4>
+          <p>通常のAIとの対話では、長期間にわたる経験、意思決定、知識、過去の会話を継続的に活用することが難しいと感じていました。</p>
+          <p>そこで、自分自身の生活や知識をデータベース化し、AIが必要に応じて検索・参照できる環境を構築しました。</p>
+        </div>
+
+        <div class="work__block">
+          <h4>システム構成</h4>
+          <ul class="note-list">
+            <li>Plaudからの日常音声データの取得</li>
+            <li>Qwen3-ASRを用いた文字起こしと話者情報の管理</li>
+            <li>ローカルLLMによる場面分割・要約</li>
+            <li>発言、場面、日記、週報への階層的な構造化</li>
+            <li>人物、TODO、重要度などの情報抽出</li>
+            <li>1024次元の埋め込みベクトルによる意味検索</li>
+            <li>キーワード検索との併用</li>
+            <li>Notionとの読み取り連携設計</li>
+            <li>AIロボット「スタックちゃん」の長期記憶への活用</li>
+          </ul>
+        </div>
+
+        <div class="work__block">
+          <h4>処理実績</h4>
+          <table class="data-table">
+            <thead><tr><th scope="col">項目</th><th scope="col">データ量</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">音声データ</th><td>76時間</td></tr>
+              <tr><th scope="row">発言データ</th><td>21,613件</td></tr>
+              <tr><th scope="row">場面データ</th><td>283件</td></tr>
+              <tr><th scope="row">検索用チャンク</th><td>1,021件</td></tr>
+              <tr><th scope="row">抽出した記憶</th><td>48件</td></tr>
+            </tbody>
+          </table>
+          <p class="work__note">※2026年12月10日時点。Notion文書の取り込みは準備段階。</p>
+        </div>
+
+        <div class="work__block">
+          <h4>技術構成</h4>
+          <ul class="chips">
+            {['NVIDIA DGX Spark', 'PostgreSQL', 'Qwen3-ASR', 'Local LLM', 'Embeddings', 'Semantic Search', 'Plaud', 'Notion'].map(item => <li>{item}</li>)}
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <article id="character-llm" class="work">
+      <p class="work__no" aria-hidden="true">03</p>
+      <div class="work__body">
+        <h3 class="work__title">Character-LLMを活用したAI VTuber開発</h3>
+        <p class="work__tags">Fine-tuning / LoRA / Character AI</p>
+        <p class="work__lead">特定の人格を持つAI VTuberの開発に取り組みました。</p>
+        <p class="work__lead">プロンプトによるキャラクター設定だけでなく、Character-LLMの手法を参考に、LoRAを用いた言語モデルのファインチューニングを実施しました。</p>
+
+        <div class="work__block">
+          <h4>取り組み</h4>
+          <ul class="note-list">
+            <li>キャラクターの人格を反映した言語モデルの追加学習</li>
+            <li>Character-LLMの研究手法の応用</li>
+            <li>AI VTuberへの活用</li>
+          </ul>
+        </div>
+
+        <div class="work__block">
+          <p>言語モデルに人格や振る舞いを持たせる技術に関心があり、プロンプトによる制御とモデルの追加学習の両方に取り組んでいます。</p>
+        </div>
+      </div>
+    </article>
+
+    <article id="dartmate" class="work">
+      <p class="work__no" aria-hidden="true">04</p>
+      <div class="work__body">
+        <h3 class="work__title">だーつめいと</h3>
+        <p class="work__tags">Product Development / AI-assisted Engineering / Growth</p>
+        <p class="work__lead">ダーツプレイヤー同士をつなぐマッチングサービスを個人で企画・開発・運営しています。</p>
+        <p class="work__lead">2026年10月14日に正式リリースしました。</p>
+
+        <div class="work__block">
+          <h4>解決したい課題</h4>
+          <p>ダーツを通じて人と交流したいと思っていても、知らない人に声をかけたり、コミュニティに参加したりすることには心理的なハードルがあります。</p>
+          <p>そのハードルを下げ、誰でも気軽にダーツ仲間を見つけられるサービスを目指しました。</p>
+        </div>
+
+        <div class="work__block">
+          <h4>担当領域</h4>
+          <ul class="note-list">
+            <li>プロダクト企画・要件定義</li>
+            <li>UI/UX設計</li>
+            <li>AIを活用したアプリケーション開発</li>
+            <li>Supabaseを活用したバックエンド構築</li>
+            <li>iOS・Web向けのサービス公開</li>
+            <li>マーケティング・ユーザー獲得</li>
+            <li>利用状況の分析と継続的な改善</li>
+          </ul>
+        </div>
+
+        <div class="work__block">
+          <h4>成果</h4>
+          <dl class="stats">
+            <div class="stat"><dt>登録者</dt><dd>4,000<small>人以上</small></dd></div>
+            <div class="stat"><dt>月間アクティブユーザー</dt><dd>3,500<small>人以上</small></dd></div>
+            <div class="stat"><dt>App Storeランキング</dt><dd class="stat__text">上位入り</dd></div>
+          </dl>
+          <p class="work__note">※利用者数は2026年11月時点。</p>
+        </div>
+
+        <p class="work__link"><span>公式サイト：</span><a class="text-link" href={DARTMATE_URL} target="_blank" rel="noopener noreferrer">だーつめいと <span aria-hidden="true">↗</span><span class="sr-only">（新しいタブで開きます）</span></a></p>
+      </div>
+    </article>
+
+    <article id="llm-research" class="work">
+      <p class="work__no" aria-hidden="true">05</p>
+      <div class="work__body">
+        <h3 class="work__title">LLMの推論性能向上に関する個人研究</h3>
+        <p class="work__tags">LLM Architecture / Inference-time Scaling / Experimental Design</p>
+        <p class="work__status">ステータス：研究計画・検証準備中</p>
+        <p class="work__lead">公開モデルQwen4-35B-A3Bを対象として、追加学習なしで中間層を反復実行することによる推論性能の変化に関心を持ち、先行研究の調査と実験計画の策定を進めています。</p>
+
+        <div class="work__block">
+          <h4>検討しているテーマ</h4>
+          <ul class="note-list">
+            <li>Transformerの中間層の反復実行</li>
+            <li>MoEのルーティング挙動</li>
+            <li>再帰的な状態更新の制御</li>
+            <li>同等の計算量における推論精度の比較</li>
+            <li>モデル内部の挙動と性能変化の分析</li>
+          </ul>
+        </div>
+
+        <div class="work__block">
+          <p>単に精度が向上したかどうかだけではなく、どのような条件で性能が変わり、なぜその変化が生じるのかを明らかにすることを目指しています。</p>
+        </div>
+
+        <div class="work__block">
+          <h4>実験環境</h4>
+          <ul class="note-list">
+            <li>NVIDIA DGX Spark（128GB）</li>
+            <li>NVIDIA GeForce RTX 4080 SUPER</li>
+            <li>ローカルLLM推論環境</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <article id="others" class="work">
+      <p class="work__no" aria-hidden="true">06</p>
+      <div class="work__body">
+        <h3 class="work__title">その他の活動</h3>
+        <div class="work__block">
+          <ul class="note-list">
+            <li>本業でのDX・AI関連のソフトウェア開発</li>
+            <li>AIを活用したハッカソンへの参加</li>
+            <li>iOSアプリ「<a class="text-link" href={STAMPLY_URL} target="_blank" rel="noopener noreferrer">Stamply<span class="sr-only">（App Storeを新しいタブで開きます）</span></a>」の個人開発・公開</li>
+            <li>ローカルLLMの実行環境構築</li>
+            <li>最新のAI論文・研究手法の調査</li>
+          </ul>
+        </div>
+      </div>
+    </article>
   </section>
 
-  <Portfolio className="container" />
+  <section id="skills" class="section container" aria-labelledby="skills-title">
+    <header class="section-head">
+      <h2 id="skills-title" class="section-title">技術領域</h2>
+    </header>
+    <div class="skill-groups">
+      <div>
+        <h3>AI・機械学習</h3>
+        <ul class="chips">{['LLM', 'LoRA', 'Fine-tuning', 'AI Agents', 'RAG', 'Harness Engineering', 'Prompt Engineering', 'Evaluation'].map(item => <li>{item}</li>)}</ul>
+      </div>
+      <div>
+        <h3>インフラ・データ基盤</h3>
+        <ul class="chips">{['NVIDIA DGX Spark', 'vLLM', 'Ollama', 'PostgreSQL', 'Supabase', 'Embeddings'].map(item => <li>{item}</li>)}</ul>
+      </div>
+      <div>
+        <h3>プロダクト開発</h3>
+        <ul class="chips">{['AI-assisted Development', 'UI/UX Design', 'Prototyping', 'Product Analytics'].map(item => <li>{item}</li>)}</ul>
+      </div>
+    </div>
+    <p class="section-note">実装にはAIコーディングエージェントを積極的に活用し、課題設定、技術選定、システム設計、動作検証、改善を行っています。</p>
+  </section>
+
+  <section id="career" class="section container" aria-labelledby="career-title">
+    <header class="section-head">
+      <h2 id="career-title" class="section-title">経歴</h2>
+    </header>
+    <dl class="career">
+      <div>
+        <dt>2021–2025</dt>
+        <dd>名城大学 農学部 生物資源学科<small>研究分野：バイオインフォマティクス</small></dd>
+      </div>
+      <div>
+        <dt>2025–Present</dt>
+        <dd>ソフトウェアエンジニア<small>DX・AI関連のソフトウェア開発</small></dd>
+      </div>
+    </dl>
+  </section>
+
+  <section id="future" class="section container" aria-labelledby="future-title">
+    <header class="section-head">
+      <h2 id="future-title" class="section-title">今後取り組みたいこと</h2>
+    </header>
+    <div class="future">
+      <p>AIの能力向上と、より効率的なAIシステムの実現に関心があります。</p>
+      <p>特に、自律的に能力を改善するAI、推論コストの削減、モデルの知能向上、AIエージェントの評価と改善に取り組みたいと考えています。</p>
+      <p>既存の技術や研究分野にこだわらず、新しい手法を積極的に試し、仮説検証を通じて可能性を探求していきたいです。</p>
+    </div>
+  </section>
 
   <section class="section container" aria-labelledby="playground-title">
     <div class="playground__box">

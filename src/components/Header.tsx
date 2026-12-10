@@ -5,16 +5,16 @@ interface HeaderProps {
 }
 
 const links = [
-  { id: 'tech', href: '/tech/', label: '技術' },
-  { id: 'diary', href: '/diary/', label: '日記' },
-  { id: 'about', href: '/about/', label: 'わたしについて' },
+  { id: 'works', href: '/#works', label: '取り組み' },
+  { id: 'skills', href: '/#skills', label: '技術領域' },
+  { id: 'career', href: '/#career', label: '経歴' },
 ];
 
 export function Header({ currentPage = 'home' }: HeaderProps) {
   return (
     <header className="site-header">
       <div className="site-header__inner container">
-        <a href="/" className="brand" aria-current={currentPage === 'home' ? 'page' : undefined}>NeULOG</a>
+        <a href="/" className="brand" aria-current={currentPage === 'home' ? 'page' : undefined}>NeU</a>
         <nav className="site-nav" aria-label="メインメニュー">
           {links.map(link => (
             <a key={link.id} href={link.href} className={currentPage === link.id ? 'is-active' : undefined} aria-current={currentPage === link.id ? 'page' : undefined}>{link.label}</a>

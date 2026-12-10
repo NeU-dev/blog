@@ -21,8 +21,9 @@ function count(html, pattern) {
   return (html.match(pattern) || []).length;
 }
 
+// Astro は「&」を本文では &amp;、属性では &#38; と書き出すので、比べる前にそろえる
 function attribute(html, pattern) {
-  return html.match(pattern)?.[1] || '';
+  return (html.match(pattern)?.[1] || '').replaceAll('&#38;', '&').replaceAll('&amp;', '&');
 }
 
 function routeFromHtmlFile(relativePath) {
@@ -170,16 +171,10 @@ for (const match of sitemap.matchAll(/<lastmod>(.*?)<\/lastmod>/g)) {
   check(!Number.isNaN(Date.parse(match[1])), `sitemap has invalid lastmod: ${match[1]}`);
 }
 
-const rss = read('rss.xml');
-const rssLinks = [...rss.matchAll(/<item>.*?<link>(.*?)<\/link>/gs)].map((match) => match[1]);
-const articleUrls = canonicalUrls.filter((url) => /\/(tech|diary)\/.+\/$/.test(new URL(url).pathname));
-check(rss.includes('<rss version="2.0"'), 'RSS root is invalid');
-check(rssLinks.length === articleUrls.length, 'RSS item count does not match article count');
-check(rssLinks.every((url) => articleUrls.includes(url)), 'RSS contains a non-canonical article URL');
+// 記事と RSS はやめたので、転送元がサイトマップに入っていないことだけ確かめる
 for (const redirect of redirectRecords) {
   const sourceUrl = new URL(redirect.route, site).href;
   check(!sitemapUrls.includes(sourceUrl), `${redirect.route}: redirect source must not be in sitemap`);
-  check(!rssLinks.includes(sourceUrl), `${redirect.route}: redirect source must not be in RSS`);
 }
 
 const notFound = read('404.html');
@@ -192,4 +187,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log(`SEO check passed: ${pageRecords.length} pages, ${articleUrls.length} articles, ${rssLinks.length} RSS items, ${redirectRecords.length} redirect`);
+console.log(`SEO check passed: ${pageRecords.length} pages, ${redirectRecords.length} redirect`);

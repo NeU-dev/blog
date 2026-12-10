@@ -6,6 +6,8 @@ import '../styles/global.css';
 
 interface Props {
   title: string;
+  /** サイト名を後ろに付けず、title をそのまま <title> にする */
+  titleOnly?: boolean;
   description?: string;
   currentPage?: string;
   canonical?: string;
@@ -19,6 +21,7 @@ interface Props {
 
 const {
   title,
+  titleOnly = false,
   description,
   currentPage = 'home',
   canonical,
@@ -31,17 +34,17 @@ const {
 } = Astro.props;
 
 const site = Astro.site ?? new URL('https://neu-dev.net');
-const pageTitle = `${title} | NeULOG`;
-const pageDescription = description?.trim() || 'アプリやWebサービスの企画・設計・運営に取り組むNeUのブログ。プロダクトづくりの中で考えたことや判断したこと、AIの活用について書いています。';
+const pageTitle = titleOnly ? title : `${title} | NeU`;
+const pageDescription = description?.trim() || 'AIを活用したプロダクト開発と技術検証に取り組むYuka Kamikawa（NeU）のポートフォリオ。';
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, site).href;
-const imageUrl = new URL(image ?? '/images/og/neulog-home.png', site).href;
-const isDefaultImage = new URL(imageUrl).pathname === '/images/og/neulog-home.png';
+const imageUrl = new URL(image ?? '/images/og/neu-home.png', site).href;
+const isDefaultImage = new URL(imageUrl).pathname === '/images/og/neu-home.png';
 const structuredDataJson = structuredData
   ? JSON.stringify(structuredData).replace(/</g, '\\u003c')
   : undefined;
 // 先読みは文書を取りに行くだけにする。先に描画まで進めると、読まれていない記事に訪問の記録が付くため。
 const speculationRules = JSON.stringify({
-  prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/rss.xml' } }] }, eagerness: 'moderate' }],
+  prefetch: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }],
 });
 ---
 
@@ -51,10 +54,9 @@ const speculationRules = JSON.stringify({
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={pageDescription} />
-    <meta name="author" content="NeU" />
+    <meta name="author" content="Yuka Kamikawa (NeU)" />
     <meta name="robots" content={noIndex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" type="application/rss+xml" title="NeULOG RSS" href={new URL('/rss.xml', site).href} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -91,7 +93,7 @@ const speculationRules = JSON.stringify({
     <!-- リンクに触れたら、移動先のページを先に取りに行く（対応ブラウザのみ） -->
     <script type="speculationrules" is:inline set:html={speculationRules}></script>
     <meta property="og:locale" content="ja_JP" />
-    <meta property="og:site_name" content="NeULOG" />
+    <meta property="og:site_name" content="NeU" />
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={pageTitle} />
